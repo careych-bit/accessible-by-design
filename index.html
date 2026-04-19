@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accessible by Design</title>
+  <meta
+    name="description"
+    content="A prototype support platform that helps older adults, disabled users, and lower-confidence tech users navigate email, streaming, and misleading interface elements."
+  />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --text: #162033;
+      --muted: #4b5870;
+      --line: #d9e1ef;
+      --primary: #1f4ed8;
+      --primary-dark: #173ba1;
+      --accent: #0f766e;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --shadow: 0 10px 28px rgba(16, 24, 40, 0.08);
+      --radius: 20px;
+      --radius-sm: 14px;
+      --max: 1200px;
+      --space-1: 0.5rem;
+      --space-2: 0.75rem;
+      --space-3: 1rem;
+      --space-4: 1.5rem;
+      --space-5: 2rem;
+      --space-6: 3rem;
+      --space-7: 4rem;
+      --focus: 3px solid #111827;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f8faff 0%, #f4f6fb 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+      border-radius: var(--radius-sm);
+    }
+
+    a {
+      color: var(--primary-dark);
+      text-underline-offset: 0.18em;
+    }
+
+    a:hover {
+      color: var(--primary);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: var(--focus);
+      outline-offset: 3px;
+      border-radius: 10px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      background: #111827;
+      color: #fff;
+      padding: 0.85rem 1rem;
+      z-index: 999;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .container {
+      width: min(calc(100% - 2rem), var(--max));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(246, 247, 251, 0.92);
+      border-bottom: 1px solid rgba(217, 225, 239, 0.9);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: 0.95rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #1f4ed8, #0f766e);
+      color: #fff;
+      box-shadow: var(--shadow);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      padding: 0.4rem 0.6rem;
+      border-radius: 12px;
+    }
+
+    .nav-links a:hover {
+      background: #e8eefb;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.85rem 1.2rem;
+      border: 0;
+      border-radius: 999px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .hero {
+      padding: var(--space-7) 0 var(--space-6);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: var(--space-6);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: #e7efff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: var(--space-3);
+    }
+
+    h1, h2, h3 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0 0 0.8rem;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4.4rem);
+      max-width: 12ch;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.5rem);
+    }
+
+    h3 {
+      font-size: 1.25rem;
+    }
+
+    .lead {
+      font-size: 1.125rem;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: var(--space-4);
+    }
+
+    .hero-points {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-4) 0 0;
+      display: grid;
+      gap: 0.8rem;
+      color: var(--text);
+    }
+
+    .hero-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: rgba(255,255,255,0.72);
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+    }
+
+    .hero-points .dot {
+      flex: 0 0 auto;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1f4ed8, #0f766e);
+      margin-top: 0.35rem;
+    }
+
+    .mockup {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+    }
+
+    .mockup-top {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .mockup-top span {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #d0d7e6;
+    }
+
+    .mockup-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .mockup-copy {
+      padding: 1rem;
+    }
+
+    .mockup-badge {
+      display: inline-block;
+      background: #ecfeff;
+      color: #115e59;
+      border: 1px solid #a5f3fc;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.7rem;
+    }
+
+    .section {
+      padding: var(--space-6) 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: var(--space-5);
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card img {
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      margin-bottom: 1rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      margin-bottom: 0;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.35rem 0.65rem;
+      margin-bottom: 0.85rem;
+      border: 1px solid;
+    }
+
+    .tag-email {
+      color: #1d4ed8;
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .tag-video {
+      color: #0f766e;
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .tag-alert {
+      color: #92400e;
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .tips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+
+    .tip-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .tip-panel ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .tip-panel li + li {
+      margin-top: 0.7rem;
+    }
+
+    .tip-panel.good h3 {
+      color: var(--accent);
+    }
+
+    .tip-panel.watch h3 {
+      color: var(--warning);
+    }
+
+    .cta {
+      padding-bottom: var(--space-7);
+    }
+
+    .cta-box {
+      background: linear-gradient(135deg, #13213c 0%, #1b4bd7 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: clamp(1.5rem, 3vw, 3rem);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--space-5);
+      align-items: center;
+    }
+
+    .cta-box p {
+      color: rgba(255,255,255,0.88);
+      margin-bottom: 0;
+    }
+
+    .cta-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .cta-list li {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      font-weight: 600;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 1.25rem 0 2rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .cta-box,
+      .cards,
+      .tips {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        flex-direction: column;
+        align-items: start;
+      }
+
+      .nav-links {
+        width: 100%;
+      }
+
+      .hero {
+        padding-top: 2rem;
+      }
+
+      h1 {
+        max-width: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav" aria-label="Primary">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">AD</span>
+        <span>Accessible by Design</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Explore</a>
+        <a href="#tips">Safety Tips</a>
+        <a href="#start">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Prototype for digital confidence</p>
+          <h1>Clearer help for everyday online tasks.</h1>
+          <p class="lead">
+            A simple support platform for older adults, disabled users, and anyone who feels less
+            confident online. Built around email basics, YouTube and streaming help, and spotting
+            misleading buttons, ads, and prompts.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#features">Explore support topics</a>
+            <a class="btn btn-secondary" href="#start">See how it works</a>
+          </div>
+
+          <ul class="hero-points" aria-label="Key benefits">
+            <li><span class="dot" aria-hidden="true"></span><span>Plain language instead of tech jargon</span></li>
+            <li><span class="dot" aria-hidden="true"></span><span>Low-clutter layout with strong contrast and clear headings</span></li>
+            <li><span class="dot" aria-hidden="true"></span><span>Built to support safer, more confident choices online</span></li>
+          </ul>
+        </div>
+
+        <div class="mockup" aria-label="Preview of support platform">
+          <div class="mockup-top" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="mockup-card">
+            <img
+              src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80"
+              alt="Older adult using a laptop at home with a calm and focused expression"
+            />
+            <div class="mockup-copy">
+              <span class="mockup-badge">Today’s help topic</span>
+              <h2 style="font-size:1.55rem; margin-bottom:0.6rem;">Is this a real button or just an ad?</h2>
+              <p style="margin:0; color:var(--muted);">
+                Learn what fake download buttons, sponsored links, and pushy prompts often look like.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="features-title">Three focused support areas</h2>
+            <p>
+              This prototype keeps the scope manageable and useful by centering on a few common
+              digital experiences that often create frustration or confusion.
+            </p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <img
+              src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=1200&q=80"
+              alt="Laptop screen showing an email inbox and message list"
+            />
+            <span class="tag tag-email">Email basics</span>
+            <h3>Understand the inbox</h3>
+            <p>
+              Learn sign-in steps, inbox layout, reply and delete actions, attachments, and common
+              warning signs in suspicious emails.
+            </p>
+          </article>
+
+          <article class="card">
+            <img
+              src="https://images.unsplash.com/photo-1574717024453-354056951f6f?auto=format&fit=crop&w=1200&q=80"
+              alt="Person watching a video platform on a tablet with captions visible"
+            />
+            <span class="tag tag-video">Video and streaming help</span>
+            <h3>Use video platforms with less stress</h3>
+            <p>
+              Find videos, turn captions on, manage autoplay, and better understand subscriptions,
+              suggested videos, and playback controls.
+            </p>
+          </article>
+
+          <article class="card">
+            <img
+              src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1200&q=80"
+              alt="Close-up of a website interface with multiple buttons and pop-up notices"
+            />
+            <span class="tag tag-alert">Misleading interface elements</span>
+            <h3>Spot confusing or manipulative design</h3>
+            <p>
+              Recognize fake buttons, disguised ads, countdown pressure, buried terms, and prompts
+              designed to rush or steer your choices.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="tips-title">Built around clarity and trust</h2>
+            <p>
+              The layout below models the tone and structure of the platform itself: simple wording,
+              strong contrast, predictable navigation, and visible cues that support safer decisions.
+            </p>
+          </div>
+        </div>
+
+        <div class="tips">
+          <section class="tip-panel good" aria-labelledby="good-title">
+            <h3 id="good-title">What this prototype tries to do well</h3>
+            <ul>
+              <li>Keep headings, buttons, and page sections easy to scan</li>
+              <li>Use clear labels instead of abstract icons by themselves</li>
+              <li>Reduce clutter so important actions stand out</li>
+              <li>Explain terms in plain language</li>
+              <li>Support keyboard and screen-reader friendly structure</li>
+            </ul>
+          </section>
+
+          <section class="tip-panel watch" aria-labelledby="watch-title">
+            <h3 id="watch-title">What users may need help watching for</h3>
+            <ul>
+              <li>Buttons that look official but are really ads</li>
+              <li>Subscription prompts that hide the real cost or timing</li>
+              <li>Cookie or privacy banners that pressure quick agreement</li>
+              <li>Interface changes that happen suddenly after a click or hover</li>
+              <li>Sign-in or verification steps that create confusion or distrust</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta" id="start" aria-labelledby="start-title">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <h2 id="start-title">Start with one small task at a time.</h2>
+            <p>
+              This capstone prototype is not meant to solve every digital challenge. It is meant to
+              show how accessible, human-centered design can make a few common online tasks feel
+              less overwhelming and more manageable.
+            </p>
+          </div>
+
+          <ul class="cta-list" aria-label="Prototype goals">
+            <li>Email help that feels calmer and easier to follow</li>
+            <li>Streaming support with captions, controls, and fewer surprises</li>
+            <li>Better awareness of manipulative or misleading interface patterns</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Prototype concept for a BAS capstone project focused on accessibility, digital literacy,
+      and ethical interface design.
+    </div>
+  </footer>
+</body>
+</html>
